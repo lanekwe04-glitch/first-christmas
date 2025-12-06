@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Our First Christmas 🎄</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Arial Black', Arial, sans-serif;
+    background: linear-gradient(to bottom, #c10f1a, #810c11);
+    color: white;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+h1 {
+    font-size: 48px;
+    margin: 0;
+    text-shadow: 1px 1px 2px #fff;
+}
+
+h2 {
+    font-size: 28px;
+    margin-top: 10px;
+    color: #ffdd57;
+    animation: sparkle 1.5s infinite alternate;
+    text-shadow: 0 0 2px #fff;
+}
+
+@keyframes sparkle {
+    0% { text-shadow: 0 0 1px #fff, 0 0 2px #ffdd57; }
+    50% { text-shadow: 0 0 3px #fff, 0 0 5px #ffdd57; }
+    100% { text-shadow: 0 0 1px #fff, 0 0 2px #ffdd57; }
+}
+
+/* Countdown */
+#countdown {
+    display: flex;
+    gap: 15px;
+    margin-top: 40px;
+    font-size: 40px;
+    font-weight: bold;
+    color: white;
+}
+
+#countdown div {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 15px;
+    min-width: 70px;
+    text-shadow: 0 0 2px #fff;
+    animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Snowflakes */
+.snowflake {
+    position: absolute;
+    color: white;
+    user-select: none;
+    font-size: 1em;
+    pointer-events: none;
+}
+
+/* Secret Boxes */
+.secret-box {
+    margin-top: 30px;
+    background: rgba(255,255,255,0.1);
+    padding: 20px 30px;
+    border-radius: 15px;
+    min-width: 250px;
+    font-size: 22px;
+    color: white;
+    cursor: pointer;
+    text-shadow: 0 0 2px #fff;
+    transition: all 0.3s;
+    opacity: 0.8;
+    display: block; /* always visible */
+}
+.secret-box.disabled {
+    pointer-events: none;
+    opacity: 0.4;
+}
+.secret-box.pop {
+    animation: pop 0.5s ease forwards;
+}
+
+@keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+.secret-box:hover:not(.disabled) {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Custom Popup */
+#popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(255, 255, 255, 0.95);
+    color: #c10f1a;
+    padding: 30px 40px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 0 0 15px #fff;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    opacity: 0;
+    z-index: 1000;
+    max-width: 90%;
+}
+#popup.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+#popup button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #c10f1a;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 0 5px #fff;
+    transition: transform 0.2s;
+}
+#popup button:hover {
+    transform: scale(1.1);
+}
+#popup a {
+    color: #c10f1a;
+    font-weight: bold;
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<h1>Yay! It's Our First Christmas 🎄</h1>
+<h2>Shhh… act surprised! 🤫✨</h2>
+
+<div id="countdown">
+    <div id="days">0d</div>
+    <div id="hours">0h</div>
+    <div id="minutes">0m</div>
+    <div id="seconds">0s</div>
+</div>
+
+<!-- Secret Boxes -->
+<div id="dec10" class="secret-box disabled" onclick="showPopup('All the Best with your interview today! You\'ve Got This Okay 🙏🏽 and God\'s Got YOU')">Open on Dec 10</div>
+<div id="xmas" class="secret-box disabled" onclick="showPopup('🎄 Merry Christmas My Fav! Christmas is way better because I have you 🎁🤎\n\nHope This Brings You Joy: <a href=\'https://www.amazon.com/g/46QADZE92HJ2AR?t=SvL\' target=\'_blank\'>Click me!</a>')">Open on Christmas</div>
+
+<!-- Custom Popup -->
+<div id="popup">
+    <div id="popupMessage"></div>
+    <button onclick="closePopup()">Close</button>
+</div>
+
+<script>
+// Countdown function
+function updateCountdown() {
+    const now = new Date();
+    let year = now.getFullYear();
+    let christmas = new Date(year, 11, 25, 0, 0, 0);
+    if(now > christmas) christmas = new Date(year+1, 11, 25, 0, 0, 0);
+
+    const diff = christmas - now;
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff / (1000*60*60)) % 24);
+    const minutes = Math.floor((diff / (1000*60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("days").textContent = days + "d";
+    document.getElementById("hours").textContent = hours + "h";
+    document.getElementById("minutes").textContent = minutes + "m";
+    document.getElementById("seconds").textContent = seconds + "s";
+
+    updateSecretBoxes();
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// Snow effect
+function createSnowflake(){
+    const snow = document.createElement("div");
+    snow.className = "snowflake";
+    snow.textContent = "❄";
+    snow.style.left = Math.random() * window.innerWidth + "px";
+    snow.style.top = "-20px";
+    snow.style.fontSize = (10 + Math.random() * 15) + "px";
+    document.body.appendChild(snow);
+
+    let speed = 1 + Math.random() * 1.5;
+    function fall(){
+        let top = parseFloat(snow.style.top);
+        if(top < window.innerHeight){
+            snow.style.top = (top + speed) + "px";
+            snow.style.left = (parseFloat(snow.style.left) + Math.sin(top/20)) + "px";
+            requestAnimationFrame(fall);
+        } else {
+            snow.remove();
+        }
+    }
+    fall();
+}
+setInterval(createSnowflake, 200);
+
+// Secret boxes logic
+function updateSecretBoxes() {
+    const now = new Date();
+    const month = now.getMonth(); // 0-indexed
+    const date = now.getDate();
+
+    const boxes = [
+        {id: "dec10", day: 10},
+        {id: "xmas", day: 25}
+    ];
+
+    boxes.forEach(boxInfo => {
+        const box = document.getElementById(boxInfo.id);
+        box.style.display = "block"; // always visible
+
+        if(month === 11 && date === boxInfo.day) { // December
+            box.classList.remove("disabled"); // clickable
+            box.classList.add("pop");          // pop animation
+            setTimeout(() => box.classList.remove("pop"), 600);
+        } else {
+            box.classList.add("disabled"); // not clickable
+        }
+    });
+}
+
+// Custom popup functions
+function showPopup(message) {
+    const popup = document.getElementById("popup");
+    const popupMessage = document.getElementById("popupMessage");
+    popupMessage.innerHTML = message; // allows links
+    popup.classList.add("show");
+}
+
+function closePopup() {
+    const popup = document.getElementById("popup");
+    popup.classList.remove("show");
+}
+</script>
+
+</body>
+</html>
